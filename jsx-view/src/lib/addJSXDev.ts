@@ -37,6 +37,36 @@ export const _devctxglobal: [JSXViewDevFunction | null] = [null]
  *
  * @remarks
  * **Experimental**, please share feedback!
+ *
+ * @example
+ * // Jump from a rendered element to its source code with `launch-editor`
+ * // (https://github.com/yyx990803/launch-editor). `launch-editor` runs in
+ * // Node.js, so a tiny local server receives the source location from the
+ * // browser and calls `launch()`.
+ *
+ * // server.mjs (start with `node server.mjs`)
+ * import { launch } from "launch-editor"
+ * import { createServer } from "node:http"
+ *
+ * createServer(async (req, res) => {
+ *   res.setHeader("Access-Control-Allow-Origin", "*")
+ *   const { searchParams } = new URL(req.url ?? "/", "http://localhost")
+ *   const file = searchParams.get("file") ?? ""
+ *   const line = searchParams.get("line") ?? "1"
+ *   await launch(`${file}:${line}`)
+ *   res.end()
+ * }).listen(4173)
+ *
+ * // app (browser) - double-click an element to open its source
+ * import { addJSXDev } from "jsx-view"
+ *
+ * addJSXDev((element, info) => {
+ *   if (!info.source) return
+ *   element.addEventListener("dblclick", () => {
+ *     const { fileName, lineNumber } = info.source!
+ *     fetch(`http://localhost:4173/?file=${encodeURIComponent(fileName)}&line=${lineNumber}`)
+ *   })
+ * })
  */
 export function addJSXDev(fn: JSXViewDevFunction | null) {
   try {
